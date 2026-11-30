@@ -1,6 +1,6 @@
 # 开发说明
 
-当前基线为 1.13.0，包含 React 网页、Electron 完整版与 WebView2 轻量版。两个应用保留独立的锁文件，根目录 package.json 仅提供便捷命令，不会发布到 npm。
+当前发布基线为 Electron 完整版 1.13.1、WebView2 轻量版及单文件离线网页 1.13.0。两个应用保留独立的锁文件，根目录 package.json 仅提供便捷命令，不会发布到 npm。
 
 ## 安装与构建
 
@@ -18,7 +18,7 @@ npm run dev
 | `npm test` | 先构建网页及 Sites 适配文件，再执行两组 Node 检查 |
 | `npm run build:web` | `work/work-cheer/dist/client`、`dist/server`、`dist/.openai` |
 | `npm run build:offline` | 根目录 `outputs/上班鼓励器.html` 和带授权的 `outputs/上班鼓励器` 文件夹 |
-| `npm run build:desktop` | 先生成离线网页，再生成 `work/work-cheer-desktop/dist/上班鼓励器-1.13.0-Windows-x64.exe` |
+| `npm run build:desktop` | 先生成离线网页，再生成 `work/work-cheer-desktop/dist/上班鼓励器-<桌面版本>-Windows-x64.exe` |
 | `npm run smoke:desktop` | 检查最终便携包，输出桌面工程内 `smoke-portable-*.json` |
 
 桌面 `prepare.cjs` 读取 `../../outputs/上班鼓励器.html`，所以不能跳过离线输入生成，也不要把桌面目录单独挪走。生成的 renderer.html、图标和 dist 不进入 Git。仅改浮窗时可复用离线输入，再到桌面工程运行 `npm run build`。
@@ -85,9 +85,9 @@ python work/work-cheer-desktop/make-seal-svg.py /path/to/NotoSansSC-VF.ttf
 
 ## 发布
 
-版本应同时检查根 package.json、桌面 package.json 及锁文件、main.cjs 的 VERSION、smoke-runner.cjs 的目标 EXE 名称。网页 package.json 的 0.0.0 是既有内部包版本，不是软件发布号。
+发布时检查根 package.json、桌面 package.json 和锁文件。完整版的应用版本与 smoke 目标文件名读取桌面 package.json。网页 package.json 的 0.0.0 是内部包版本。
 
-先构建并检查最终 EXE，再生成 Windows ZIP 和离线网页 ZIP，保留许可与校验值，最后创建 GitHub Release。不要向 Git 提交 EXE、依赖目录、测试 profile 或个人资料。只改桌面时，不自动发布原 Sites 网站。
+先构建并检查各待发布产物，再生成对应的 ZIP，保留许可与校验值，最后创建 GitHub Release。只发布单一版本时，在下载页保留其他版本的发布链接。不要向 Git 提交 EXE、依赖目录、测试 profile 或个人资料。只改桌面时，不自动发布原 Sites 网站。
 
 用户本机的交付副本不属于公共仓库内容；更新本机入口和清理旧文件需要遵循当前用户指示。贡献者请先阅读各工程的 AGENTS.md，并按自己机器的目录调整路径。
 
@@ -122,3 +122,7 @@ node work/work-cheer-lite/smoke-lite.cjs
 `calculator.js` 统一输出 `countdownMs`、`countdownPhase`、`countdownLabel`，主页面用 `.countdown[data-label][data-phase]` 暴露目标。完整版观察时间及标签变化，轻量版 bridge 直接发送标签；不要在悬浮窗里另写阶段计算。
 
 本版新增边界、自定义时间、计薪独立、暂停/重置、节假日/补班与旧设置兼容检查。`qa-states.html` 提供 `midday-morning`、`midday-break`、`midday-afternoon` 固定状态。两个桌面版的隔离 smoke 均覆盖三款样式的午间切换。
+
+## 1.13.1 完整版的任务栏行为
+
+Electron 创建窗口时根据悬浮模式设置 `skipTaskbar`。悬浮模式下保留置顶窗口和托盘入口，返回完整窗口后恢复 Windows 任务栏按钮。验证时检查模式切换前后的 Windows 任务栏与托盘，使用独立测试资料目录。

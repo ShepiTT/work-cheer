@@ -1,7 +1,7 @@
 const {app, BrowserWindow, Menu, session, dialog, screen, Tray, nativeImage, ipcMain} = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
-const VERSION = '1.13.0';
+const {version:VERSION} = require('./package.json');
 const mountFloating = require('./floating-renderer.cjs');
 
 // Internationalization for native menus
@@ -264,6 +264,7 @@ async function createWindow(floating, shouldShow, style, theme='') {
   const savedFloating=preferences.floatingBoundsByStyle[style]||preferences.floatingBounds;
   const bounds=fitBounds(floating,floating?savedFloating:preferences.fullBounds,style);
   const win=new BrowserWindow({...bounds,title:'上班鼓励器',show:false,frame:false,useContentSize:!floating,transparent:floating,resizable:!floating,maximizable:!floating,
+    skipTaskbar:floating,
     minWidth:floating?bounds.width:Math.min(380,bounds.width),minHeight:floating?bounds.height:Math.min(640,bounds.height),
     backgroundColor:floating?'#00000000':'#EEF0F6',icon:path.join(__dirname,'assets','icon.png'),opacity:preferences.opacity/100,alwaysOnTop:floating||preferences.alwaysOnTop,
     webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false,preload:path.join(__dirname,floating?'floating-preload.cjs':'window-preload.cjs')}});

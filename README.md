@@ -20,18 +20,18 @@
 
 ## 下载与使用
 
-当前版本：**1.13.0**。
+Windows 完整版最新为 **1.13.1**，轻量版和单文件离线网页为 **1.13.0**。
 
 | 版本 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows 完整版 | [完整版 ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/work-cheer-1.13.0-windows-full-x64.zip) | EXE 102.7 MB，自带 Electron 内核，解压运行 |
+| Windows 完整版 | [完整版 ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.1/work-cheer-1.13.1-windows-full-x64.zip) | 自带 Electron 内核，解压运行 |
 | Windows 轻量版 | [轻量版 ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/work-cheer-1.13.0-windows-lite-x64.zip) | EXE 1.8 MB，依赖系统 Edge WebView2 和 .NET Framework 4.8，解压运行 |
 | 单文件离线网页 | [离线网页版 ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/work-cheer-1.13.0-offline-web.zip) | 解压后用浏览器打开 `上班鼓励器.html` |
 | 源码 | [下载源码](https://github.com/ShepiTT/work-cheer/archive/refs/heads/main.zip) | 参考下方本地开发步骤 |
 
 两个 Windows 版本均为 x64。轻量版复用主界面，悬浮窗采用原生绘制；自动检查已通过，真实鼠标拖动、缩放、菜单与托盘仍待用户试用。轻量版首次启动尝试复制完整版数据，之后各自保存、不自动同步。
 
-下载文件的 SHA-256 校验值见 [Release 附件](https://github.com/ShepiTT/work-cheer/releases/tag/v1.13.0)。Windows 版为未签名便携软件；软件运行无需联网，也不需要注册账户。
+Windows 版为未签名便携软件，运行无需联网或注册。下载文件的 SHA-256 校验值见对应的发布附件。[完整版校验值](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.1/SHA256SUMS.txt) · [轻量版和离线网页校验值](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/SHA256SUMS.txt)
 
 1. 打开设置，填写日薪或月薪、上下班时间和午休安排。
 2. 如需分别等待中午和晚上下班，在设置 → 工资与作息中打开 **午间分段倒计时**，填写中午下班和下午上班时间。
@@ -68,6 +68,7 @@
 - 右键 → **悬浮窗样式** 选形状，右键 → **悬浮窗主题** 选外观；托盘和右上角 ⋯ 菜单也有同样入口。
 - 进入设置或按 `Esc` 回到完整窗口；所选悬浮窗主题重启后保留。
 - 悬浮窗保持置顶，完整窗口的大小、最大化和置顶偏好独立保存。
+- 完整版 1.13.1 在悬浮模式收起任务栏按钮，保留系统托盘小图标。返回完整窗口时恢复任务栏按钮。
 
 ### 无系统标题栏的 Windows 窗口
 

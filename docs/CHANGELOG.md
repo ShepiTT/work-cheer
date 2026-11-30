@@ -1,5 +1,14 @@
 # 版本记录
 
+## 1.13.1 — 2026-11-30
+
+- Windows 完整版进入悬浮模式后，悬浮窗继续显示并置顶，Windows 任务栏收起应用按钮，系统托盘保留小图标。返回完整窗口时恢复任务栏按钮。
+- 完整版支持在设置中切换简体中文和英文。应用代码采用 PolyForm Noncommercial License 1.0.0，第三方组件的许可随包提供。
+
+先从托盘或右上角 ⋯ 菜单退出旧版，再解压运行新版 EXE。原有设置、记录和悬浮窗位置会继续使用。
+
+轻量版和单文件离线网页继续使用 1.13.0。[完整版 ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.1/work-cheer-1.13.1-windows-full-x64.zip) · [SHA-256 校验值](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.1/SHA256SUMS.txt) · [1.13.0 下载](https://github.com/ShepiTT/work-cheer/releases/tag/v1.13.0)
+
 ## 1.13.0 — 2026-11-14
 
 **上午等中午下班，午休等下午上班，下午等今日下班。** 主界面、完整版和轻量版的三款悬浮窗同步切换。
