@@ -10,8 +10,9 @@ module.exports = function mountFloating(style, theme) {
     hold();new MutationObserver(hold).observe(html, {attributes: true, attributeFilter: ['data-style']});
   }
   document.body.dataset.floatingStyle = style;
-  const isEnglish = html.lang === 'en' || (document.querySelector('[data-lang="en"]') !== null);
-  const labels = isEnglish ? {
+  const root = document.getElementById('root');
+  const isEnglish = () => (root.querySelector('.page')?.dataset.lang || html.lang) === 'en';
+  const labels = isEnglish() ? {
     ariaLabel: "Today's earnings and countdown",
     earned: 'Earned',
     countdown: 'Clock Out',
@@ -38,7 +39,7 @@ module.exports = function mountFloating(style, theme) {
     <div class="float-metric float-time-group"><span class="float-label">${labels.countdown}</span><span class="float-time">00:00:00</span></div>
     <span class="float-progress" aria-hidden="true"><i></i></span></div>`;
   document.body.append(widget);
-  const root = document.getElementById('root');root.setAttribute('aria-hidden', 'true');
+  root.setAttribute('aria-hidden', 'true');
   const amount = widget.querySelector('.float-money'), integer = widget.querySelector('.float-integer'), decimal = widget.querySelector('.float-decimal');
   const timer = widget.querySelector('.float-time'), timeLabel = widget.querySelector('.float-time-group .float-label'), canvas = widget.querySelector('canvas');
   let previousRing;
@@ -241,8 +242,8 @@ module.exports = function mountFloating(style, theme) {
 
   const ghost = text => text.replace(/\d/g, '8');
   function sync() {
-    const currentLang = html.lang === 'en' || (document.querySelector('[data-lang="en"]') !== null);
-    const L = currentLang ? {
+    const english = isEnglish();
+    const L = english ? {
       restDay: 'Day Off', finished: 'Done', todayPlan: 'Today', todayWork: "Today's Work", countdown: 'Clock Out',
       earningsAria: (amount) => 'Earned today ' + amount + ' yuan',
     } : {
@@ -260,7 +261,8 @@ module.exports = function mountFloating(style, theme) {
     const values = [...(source?.querySelectorAll(':scope > span') || [])].map(node => node.textContent.padStart(2, '0'));
     timer.textContent = off ? L.restDay : finished ? L.finished : values.length === 3 ? values.join(':') : '00:00:00';
     timer.dataset.ghost = off || finished ? '' : '88:88:88';
-    timeLabel.textContent = off ? L.todayPlan : finished ? L.todayWork : source?.dataset.label || L.countdown;
+    const countdownLabel = english ? source?.dataset.widgetLabel : source?.dataset.label;
+    timeLabel.textContent = off ? L.todayPlan : finished ? L.todayWork : countdownLabel || L.countdown;
     widget.dataset.status = off ? 'off' : finished ? 'finished' : 'counting';
     widget.dataset.live = status?.classList.contains('working') ? 'on' : 'off';
     const reported = Number(document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'));
@@ -272,5 +274,5 @@ module.exports = function mountFloating(style, theme) {
   }
   sync();
   const observer = new MutationObserver(sync);
-  observer.observe(root, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-valuenow', 'data-label', 'data-phase']});
+  observer.observe(root, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-valuenow', 'data-label', 'data-widget-label', 'data-phase', 'data-lang']});
 };

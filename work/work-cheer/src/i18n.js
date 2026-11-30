@@ -440,6 +440,18 @@ const translations = {
   },
 };
 
+const englishWidgetCountdown = {
+  start: 'Shift Start',
+  lunch: 'Lunch',
+  afternoon: 'Resume',
+  end: translations.en.floatCountdown,
+  endSplit: 'Day End',
+};
+
+export function getEnglishWidgetCountdownLabel(phase, splitCountdown) {
+  return englishWidgetCountdown[phase === 'end' && splitCountdown ? 'endSplit' : phase];
+}
+
 export function getTranslation(lang) {
   return translations[lang] || translations[DEFAULT_LANGUAGE];
 }

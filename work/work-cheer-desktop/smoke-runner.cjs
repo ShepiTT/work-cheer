@@ -28,8 +28,13 @@ async function run(phase) {
  const sha256=executableHash();
  const write=await run('write');
  const read=await run('read');
+ const englishRestart=await run('english-restart');
  if(executableHash()!==sha256)throw new Error('Executable changed while being tested');
- const summary={ok:write.ok&&read.ok,executable,sha256,version:write.appVersion,legacy13PreferencesMigrated:write.initialPreferences.floatingStyle==='capsule',writeEntryPath:write.entryPath,readEntryPath:read.entryPath,differentExtractionDirectories:write.entryPath!==read.entryPath,sameProfile:write.userData===read.userData,writeChecks:write.checks,readChecks:read.checks};
+ const summary={ok:write.ok&&read.ok&&englishRestart.ok,executable,sha256,version:write.appVersion,legacy13PreferencesMigrated:write.initialPreferences.floatingStyle==='capsule',
+   writeEntryPath:write.entryPath,readEntryPath:read.entryPath,englishRestartEntryPath:englishRestart.entryPath,
+   differentExtractionDirectories:new Set([write.entryPath,read.entryPath,englishRestart.entryPath]).size===3,
+   sameProfile:write.userData===read.userData&&read.userData===englishRestart.userData,
+   writeChecks:write.checks,readChecks:read.checks,englishRestartChecks:englishRestart.checks};
  if(!summary.differentExtractionDirectories||!summary.sameProfile)throw new Error('Portable extraction/profile independence failed');
  fs.writeFileSync(path.join(__dirname,'smoke-portable-summary.json'),JSON.stringify(summary,null,2));
  console.log(JSON.stringify(summary,null,2));

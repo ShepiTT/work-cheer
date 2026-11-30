@@ -20,18 +20,18 @@ An offline-capable work progress tracker. Enter your salary and work schedule, t
 
 ## Download & Usage
 
-Windows Full is available at **1.13.1**. Windows Lite and offline HTML are available at **1.13.0**.
+Windows Full is available at **1.13.2**. Windows Lite and offline HTML are available at **1.13.0**.
 
 | Edition | Download | Usage |
 | --- | --- | --- |
-| Windows Full | [Full ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.1/work-cheer-1.13.1-windows-full-x64.zip) | Bundled Electron runtime, extract and run |
+| Windows Full | [Full ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.2/work-cheer-1.13.2-windows-full-x64.zip) | Bundled Electron runtime, extract and run |
 | Windows Lite | [Lite ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/work-cheer-1.13.0-windows-lite-x64.zip) | EXE 1.8 MB, requires Edge WebView2 and .NET Framework 4.8, extract and run |
 | Offline HTML | [Offline Web ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/work-cheer-1.13.0-offline-web.zip) | Extract and open `上班鼓励器.html` in browser |
 | Source Code | [Download Source](https://github.com/ShepiTT/work-cheer/archive/refs/heads/main.zip) | See Local Development below |
 
 Both Windows editions are x64. The Lite edition reuses the main interface but renders floating widgets natively; automated checks have passed, though real mouse dragging, resizing, context menus, and tray interactions still await user verification. On first launch, the Lite edition attempts to copy data from the Full edition; afterwards each saves separately and does not auto-sync.
 
-Windows editions are unsigned portable software. The app runs fully offline and requires no account registration. SHA-256 checksums are available with each release. [Windows Full checksums](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.1/SHA256SUMS.txt) · [Windows Lite and offline HTML checksums](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/SHA256SUMS.txt)
+Windows editions are unsigned portable software. The app runs fully offline and requires no account registration. SHA-256 checksums are available with each release. [Windows Full checksums](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.2/SHA256SUMS.txt) · [Windows Lite and offline HTML checksums](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.0/SHA256SUMS.txt)
 
 1. Open Settings and enter your daily or monthly salary, work hours, and lunch break schedule.
 2. To count down separately to midday break and end-of-day, enable **Midday Segmented Countdown** under Settings → Salary & Schedule, then fill in "Midday Off" and "Afternoon Start" times.
@@ -68,7 +68,8 @@ Pixel has clipped corners with block progress, Cyberpunk has neon clipped edges 
 - Right-click → **Floating Style** to choose shape; right-click → **Floating Theme** to choose appearance. The same options are available from the tray and the ⋯ menu in the top-right corner.
 - Press `Esc` or click Settings to return to the full window; the selected floating theme persists after restart.
 - Floating widgets stay always-on-top; the full window's size, maximized state, and always-on-top preference are saved independently.
-- In Windows Full 1.13.1, floating mode hides the taskbar button and keeps the system tray icon. Returning to the full window restores the taskbar button.
+- In Windows Full, floating mode hides the taskbar button and keeps the system tray icon. Returning to the full window restores the taskbar button.
+- The Windows Full countdown label follows the interface language. The tray menu uses the saved language when the app restarts directly in floating mode.
 
 ### Custom Windows title bar
 

@@ -284,18 +284,26 @@ async function createWindow(floating, shouldShow, style, theme='') {
   win.on('close',event=>{if(switchingWindow||win!==mainWindow)return;persistPlacement(win,floating);if(!isQuitting&&preferences.closeToTray&&tray&&!tray.isDestroyed()){event.preventDefault();hideToTray();}});
   win.on('closed',()=>{clearTimeout(placementTimer);if(floatingDrag?.win===win)floatingDrag=null;});
   win.on('show',refreshMenus);win.on('hide',refreshMenus);
-  refreshMenus();
   if(floating)win.setBounds(bounds);
   else{win.setContentBounds(bounds);const outer=win.getBounds(),inner=win.getContentBounds();frameInsets.set(win,{width:outer.width-inner.width,height:outer.height-inner.height});}
   await win.loadFile(path.join(__dirname,'renderer.html'));
   if(smoke)await wc.executeJavaScript(`(() => {const RealDate=Date, anchor=new RealDate(2026,10,4,9,30).getTime(),start=performance.now();window.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[anchor+performance.now()-start]));}static now(){return anchor+performance.now()-start;}};})()`);
-  for(let attempt=0;attempt<100;attempt++){if(await wc.executeJavaScript(`Boolean(document.querySelector('.income-value'))`))break;await delay(25);}
+  // Both window modes render the persisted language. Read it before showing the window and tray menus.
+  for(let attempt=0;attempt<100;attempt++){
+    const language=await wc.executeJavaScript(`document.querySelector('.page[data-lang]')?.dataset.lang`);
+    if(language==='en'||language==='zh'){
+      currentLang=language;
+      break;
+    }
+    await delay(25);
+  }
   if(floating){
     await wc.insertCSS(fs.readFileSync(path.join(__dirname,'floating.css'),'utf8'));
     await wc.executeJavaScript('('+mountFloating.toString()+')('+JSON.stringify(style)+','+JSON.stringify(theme)+')');
   }
   await wc.executeJavaScript(`document.fonts.ready.then(()=>true)`);
   if(floating)wc.setZoomFactor(1);
+  refreshMenus();
   if(!floating&&preferences.fullMaximized)win.maximize();
   report.lastWindowReady={floating,style,theme,loadedBeforeShow:!win.isVisible(),bounds:win.getBounds()};
   if(shouldShow){win.show();win.focus();}
@@ -330,7 +338,7 @@ app.whenReady().then(async()=>{
   session.defaultSession.setPermissionCheckHandler(()=>false);
   session.defaultSession.webRequest.onBeforeRequest((details,callback)=>{const remote=/^https?:|^wss?:/i.test(details.url);if(remote)report.remoteRequests.push(details.url);callback({cancel:remote});});
   tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'assets','icon.png')).resize({width:32,height:32}));
-  tray.setToolTip('上班鼓励器');tray.on('click',showWindow);tray.on('double-click',showWindow);
+  tray.on('click',showWindow);tray.on('double-click',showWindow);
   const requestedStyle=argument('--floating-style',null);
   const initial=requestedStyle||process.argv.includes('--floating')?true:process.argv.includes('--full')?false:preferences.floating;
   await switchMode(initial,!smoke,requestedStyle||preferences.floatingStyle);

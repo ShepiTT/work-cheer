@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS, calculate, monthlyEarnings, countWorkMs, dateKey, val
 import { Modal } from './Modal.jsx';
 import { Settings } from './Settings.jsx';
 import { applyLook, prefersDarkScheme } from './themes.js';
-import { DEFAULT_LANGUAGE, normalizeLanguage, getTranslation } from './i18n.js';
+import { DEFAULT_LANGUAGE, normalizeLanguage, getTranslation, getEnglishWidgetCountdownLabel } from './i18n.js';
 
 const STORAGE_KEY = 'work-cheer-v1';
 const EMPTY_RECORD = { excludedMs: 0, pausedAt: null, resetAt: null };
@@ -109,6 +109,8 @@ export function App() {
   const month = monthlyEarnings(settings, now, records);
   const countdown = duration(stats.countdownMs);
   const countdownHeading = { start: T.countdownToWork, lunch: T.countdownToLunch, afternoon: T.countdownToAfternoon, end: settings.splitCountdown ? T.countdownToEndSplit : T.countdownToEnd }[stats.countdownPhase];
+  // The native Lite widget still reads the existing Chinese data-label.
+  const englishWidgetLabel = lang === 'en' ? getEnglishWidgetCountdownLabel(stats.countdownPhase, settings.splitCountdown) : undefined;
   const progress = stats.progress * 100;
   const [whole, fraction] = stats.earned.toFixed(4).split('.');
   const goalReached = stats.earned >= settings.goalAmount;
@@ -173,7 +175,7 @@ export function App() {
       </section>
       <section className="time-section" aria-label={T.countdownToEnd}>
         <div className="time-head"><div className="time-main"><p className="eyebrow">{stats.status === 'off' ? T.offDayMessage : stats.status === 'finished' ? T.finishedMessage : countdownHeading}</p>
-          {stats.status === 'off' ? <div className="countdown rest">{T.offDayRest}<Coffee size={26}/></div> : stats.status === 'finished' ? <div className="countdown finished-text">{T.finishedText}</div> : <div className="countdown" data-label={stats.countdownLabel} data-phase={stats.countdownPhase}><span data-ghost={String(countdown.hours).replace(/\d/g, '8')}>{countdown.hours}</span><small>{T.hours}</small><span data-ghost="88">{countdown.minutes.toString().padStart(2, '0')}</span><small>{T.minutes}</small><span data-ghost="88">{countdown.seconds.toString().padStart(2, '0')}</span><small>{T.seconds}</small></div>}
+          {stats.status === 'off' ? <div className="countdown rest">{T.offDayRest}<Coffee size={26}/></div> : stats.status === 'finished' ? <div className="countdown finished-text">{T.finishedText}</div> : <div className="countdown" data-label={stats.countdownLabel} data-widget-label={englishWidgetLabel} data-phase={stats.countdownPhase}><span data-ghost={String(countdown.hours).replace(/\d/g, '8')}>{countdown.hours}</span><small>{T.hours}</small><span data-ghost="88">{countdown.minutes.toString().padStart(2, '0')}</span><small>{T.minutes}</small><span data-ghost="88">{countdown.seconds.toString().padStart(2, '0')}</span><small>{T.seconds}</small></div>}
         </div>{stats.status !== 'off' && <p className="day-percent" data-ghost={progress.toFixed(1).replace(/\d/g, '8')} aria-hidden="true">{progress.toFixed(1)}<small>%</small></p>}</div>
         {stats.status !== 'off' && <><HourCells workedMs={stats.workedMs} totalMs={stats.totalMs} percent={progress}/>
         <div className="day-scale"><span>{settings.startTime}</span><span className="hours">{T.workedHours((stats.workedMs / HOUR).toFixed(2), (stats.totalMs / HOUR).toFixed(2))}</span><span>{settings.endTime}</span></div></>}

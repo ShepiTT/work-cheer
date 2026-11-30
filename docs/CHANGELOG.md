@@ -1,5 +1,14 @@
 # 版本记录
 
+## 1.13.2 — 2026-11-30
+
+- Windows 完整版的三款悬浮窗在英文界面下显示英文倒计时标签，包括午间分段倒计时。
+- 保存英文界面后，直接以悬浮模式重启时，系统托盘菜单会使用英文。
+
+从托盘或右上角 ⋯ 菜单退出旧版，再解压运行新版 EXE。已有设置、计时记录和悬浮窗位置继续使用。
+
+[完整版 ZIP](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.2/work-cheer-1.13.2-windows-full-x64.zip) · [SHA-256 校验值](https://github.com/ShepiTT/work-cheer/releases/download/v1.13.2/SHA256SUMS.txt) · [轻量版和离线网页 1.13.0](https://github.com/ShepiTT/work-cheer/releases/tag/v1.13.0)
+
 ## 1.13.1 — 2026-11-30
 
 - Windows 完整版进入悬浮模式后，悬浮窗继续显示并置顶，Windows 任务栏收起应用按钮，系统托盘保留小图标。返回完整窗口时恢复任务栏按钮。

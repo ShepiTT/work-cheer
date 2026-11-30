@@ -13,21 +13,47 @@ module.exports=async function smokeFloating(api){
     assert(data.drag==='no-drag'&&data.bodyBackground==='rgba(0, 0, 0, 0)','Pointer drag/transparency incorrect in '+id);
     for(const r of data.rects)assert(r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.right<=data.width+.5&&r.bottom<=data.height+.5,'Clipped text in '+id+' '+JSON.stringify(r));
     assert(data.amount==='¥'+Number(data.sourceAmount).toFixed(2),'Amount differs from calculator '+id);
-    assert(/^(\d{2}:\d{2}:\d{2}|休息日|已下班)$/.test(data.time),'Incorrect countdown '+id+': '+data.time);
+    assert(/^(\d{2}:\d{2}:\d{2}|休息日|已下班|Day Off|Done)$/.test(data.time),'Incorrect countdown '+id+': '+data.time);
     if(id==='transparent')assert(data.faceBackground==='rgba(0, 0, 0, 0)','Transparent style has a panel');
     if(id==='ring')assert(Number.isFinite(Number(data.ringProgress)),'Ring progress absent');
     assert(!data.nodeExposed,'Node exposed');
   }
   const select=async(id,menu=getFloatingMenu())=>{menu.getMenuItemById('style-'+id).click();await switchMode(true,false,id);await settle();};
   const replaceState=async state=>{await js(`localStorage.setItem('work-cheer-v1',${JSON.stringify(JSON.stringify(state))})`);await switchMode(false,false);await switchMode(true,false);await settle();};
-  await settle();
   const clock=async(hour,minute)=>{await js(`(() => {const D=window.__middayRealDate||(window.__middayRealDate=Date),at=new D(2026,10,4,${hour},${minute},0).getTime();window.Date=class extends D{constructor(...args){super(...(args.length?args:[at]));}static now(){return at;}};})()`);await settle();};
+  const finish=()=>{
+    assert(report.remoteRequests.length===0&&report.errors.length===0,'Unexpected network/error');
+    report.ok=true;fs.writeFileSync(reportPath,JSON.stringify(report,null,2));session.defaultSession.flushStorageData();destroyTray();app.quit();
+  };
+  function checkEnglishTrayMenu(floating) {
+    const menu=getTrayMenu();
+    const labels={
+      'tray-show':'Show Window','floating-mode':floating?'Return to Full Window':'Enter Floating Widget',
+      'floating-styles':'Widget Style','floating-themes':'Widget Theme','tray-hide':'Hide to Tray',
+      'tray-settings':'Settings','always-top':floating?'Widget Always on Top':'Always on Top','tray-quit':'Quit',
+    };
+    for(const [id,label] of Object.entries(labels))assert(menu?.getMenuItemById(id)?.label===label,'English tray label missing: '+id);
+    assert(menu.getMenuItemById('floating-styles').submenu.getMenuItemById('style-capsule')?.label==='Minimal Capsule','English style menu missing');
+    assert(menu.getMenuItemById('floating-themes').submenu.getMenuItemById('theme-follow')?.label==='Follow Main Window','English theme menu missing');
+  }
+  if(phase==='english-restart'){
+    assert(getFloating()&&getPreferences().floatingStyle==='ring'&&report.lastWindowReady.loadedBeforeShow,'English test did not directly restore the floating window');
+    checkEnglishTrayMenu(true);
+    report.checks.englishTrayMenuOnFloatingRestart=true;
+    await clock(11,30);
+    report.initial=await snapshot();check(report.initial,'ring');
+    assert(report.initial.state.settings.language==='en'&&report.initial.timeLabel==='Lunch'&&report.initial.time==='00:30:00','English countdown was not restored');
+    report.checks.englishCountdownOnFloatingRestart=true;
+    return finish();
+  }
+  await settle();
   report.initialPreferences=getPreferences();report.initial=await snapshot();
   check(report.initial,getPreferences().floatingStyle);
   assert(getFloating()&&getWindow().isAlwaysOnTop()&&!getWindow().isResizable(),'Floating native window flags');
   assert(report.lastWindowReady.loadedBeforeShow,'Unprepared window was shown');
   report.checks.securePreparedFloatingWindow=true;
   const original=report.initial.state;
+  const split={...original,settings:{...original.settings,splitCountdown:true,startTime:'08:30',endTime:'17:00',breakEnabled:true,breakStart:'12:00',breakEnd:'13:00',calendarOverrides:{'2026-11-04':true}},records:{}};
   report.styles={};report.screenshots={};
   if(phase==='write'){
     const paused={...original,settings:{...original.settings,startTime:'00:00',endTime:'23:59',breakEnabled:false,calendarOverrides:{'2026-11-04':true}},records:{'2026-11-04':{excludedMs:0,pausedAt:new Date(2026,10,4,9,15).getTime(),resetAt:null}}};
@@ -94,7 +120,6 @@ module.exports=async function smokeFloating(api){
     const finished={...original,settings:{...original.settings,startTime:'00:00',endTime:'01:00',calendarOverrides:{'2026-11-04':true}},records:{}};
     await replaceState(finished);for(const id of Object.keys(floatingStyles)){await select(id);const s=await snapshot();check(s,id);assert(s.time==='已下班','Finished day '+id);}
     report.checks.restAndFinishedInAllStyles=true;
-    const split={...original,settings:{...original.settings,splitCountdown:true,startTime:'08:30',endTime:'17:00',breakEnabled:true,breakStart:'12:00',breakEnd:'13:00',calendarOverrides:{'2026-11-04':true}},records:{}};
     await replaceState(split);
     for(const id of Object.keys(floatingStyles)){
       await select(id);
@@ -132,5 +157,41 @@ module.exports=async function smokeFloating(api){
   }
   await settle();report.final=await snapshot();check(report.final,getPreferences().floatingStyle);
   assert(report.remoteRequests.length===0&&report.errors.length===0,'Unexpected network/error');report.checks.offlineNoErrors=true;
-  report.ok=true;fs.writeFileSync(reportPath,JSON.stringify(report,null,2));session.defaultSession.flushStorageData();destroyTray();app.quit();
+  if(phase==='read'){
+    await replaceState(split);
+    await switchMode(false,false);
+    await js("document.querySelector('.settings-button').click()");
+    await js("document.querySelector('#settings-tab-2').click()");
+    await js("Array.from(document.querySelectorAll('.language-mode button')).find(button=>button.textContent==='English').click()");
+    await js("document.querySelector('.settings-actions button[type=submit]').click()");
+    await settle();
+    checkEnglishTrayMenu(false);
+    const englishState=(await snapshot()).state;
+    assert(englishState.settings.language==='en','English was not saved from Settings');
+    await switchMode(true,false);
+    checkEnglishTrayMenu(true);
+    report.checks.englishMenusOnLanguageChange=true;
+
+    const phases=[
+      [8,0,'Shift Start','00:30:00'],[11,30,'Lunch','00:30:00'],
+      [12,30,'Resume','00:30:00'],[14,0,'Day End','03:00:00'],
+    ];
+    for(const id of Object.keys(floatingStyles)){
+      await select(id);
+      for(const [hour,minute,label,time] of phases){
+        await clock(hour,minute);
+        const data=await snapshot();check(data,id);
+        assert(data.timeLabel===label&&data.time===time,'English countdown differs in '+id+': '+JSON.stringify({label,time,actualLabel:data.timeLabel,actualTime:data.time}));
+      }
+    }
+    await replaceState({...englishState,settings:{...englishState.settings,splitCountdown:false}});
+    await select('capsule');await clock(14,0);
+    const unsplit=await snapshot();
+    assert(unsplit.timeLabel==='Clock Out'&&unsplit.time==='03:00:00','Unsplit countdown was not translated');
+    report.checks.englishCountdownLabelsAcrossStyles=true;
+
+    await replaceState(englishState);
+    await select('ring');persistPlacement();
+  }
+  finish();
 };
